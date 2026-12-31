@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Pocket Bot</title>
-<meta name="claude:search" content="Website for Pocket Bot, a small offline AI chatbot for phones. Visitors ask the real bot a question, watch its 48 neurons react as bars, see its top guesses, and get the Android or web app. Bright amber and navy landing page with a live demo.">
+<meta name="claude:search" content="Website for Pocket Bot, a small offline AI chatbot for phones and computers. Visitors ask the real bot a question, watch its 48 neurons react as bars, see its top guesses, and get the Android or web app. Bright amber and navy landing page with a live demo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Pocket Bot is a small AI chatbot that works on your phone without internet. Study help, sums, unit conversions and your own answers.">
+<meta name="description" content="Pocket Bot is a small AI chatbot for phones, Windows, Mac and Linux that works without internet. Study help, sums, unit conversions and your own answers.">
 <meta property="og:title" content="Pocket Bot"><meta property="og:description" content="An AI chatbot that needs no internet."><meta property="og:image" content="share.png">
 <meta name="theme-color" content="#ffb000">
 <link rel="icon" href="icon.png">
@@ -42,9 +42,9 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding-top:10px;p
 @media(max-width:800px){.two{grid-template-columns:minmax(0,1fr);padding-top:18px}nav a{font-size:16px}nav{gap:0 18px}.logo{width:100%}}
 </style>
 <header class="hero">
-<nav class="in"><span class="logo">Pocket Bot</span><a href="#topics">Topics</a><a href="#how">How it works</a><a href="#get">Get the app</a></nav>
+<nav class="in"><span class="logo">Pocket Bot</span><a href="#topics">Topics</a><a href="#how">How it works</a><a href="#get">Get the app</a><a href="#online">Online</a></nav>
 <div class="in two">
-<div><h1>An AI chatbot that needs no internet</h1><p class="lead">Pocket Bot lives inside your phone. Ask it about AI, science and studying, give it a sum, or teach it your own answers.</p><div class="row"><a class="btn" href="#get">Get the app</a><a class="btn alt" href="#how">See how it works</a></div></div>
+<div><h1>An AI chatbot that needs no internet</h1><p class="lead">Pocket Bot runs on your phone or computer. Ask it about AI, science and studying, give it a sum, or teach it your own answers.</p><div class="row"><a class="btn" href="#get">Get the app</a><a class="btn alt" href="#how">See how it works</a></div></div>
 <div class="demo" id="try"><form id="f"><input id="q" aria-label="Ask Pocket Bot" placeholder="Ask Pocket Bot" autocomplete="off" maxlength="300"><button>Ask</button></form><div aria-live="polite"><p class="you" id="you"></p><p class="ans" id="ans"></p></div></div>
 </div>
 <div id="bars" aria-hidden="true"></div>
@@ -66,20 +66,25 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding-top:10px;p
 .limit strong{font:700 clamp(40px,6vw,64px)/1 "Baloo 2",sans-serif;color:var(--sun)}
 @media(max-width:800px){.flow{grid-template-columns:minmax(0,1fr)}.limit{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="how" id="how"><div class="in top"><h2>It scores every topic, then picks one</h2><p class="sub">Pocket Bot is a real neural network, trained from scratch and small enough to run on a phone.</p>
+<section class="how" id="how"><div class="in top"><h2>It scores every topic, then picks one</h2><p class="sub">Pocket Bot is a real neural network, trained from scratch and small enough to run on any phone or computer.</p>
 <div class="flow"><ol><li>Your message becomes 2,048 numbers, based on its words and letters.</li><li>Those pass through 48 neurons. The bars at the top of this page are those neurons.</li><li>Each topic gets a score, and the highest score chooses the reply.</li><li>If no score is high enough, the bot says it isn't sure.</li></ol>
 <div><p class="gt" id="gt"></p><div id="gs"></div></div></div>
-<div class="limit"><strong>68 of 74</strong><p>test sentences answered correctly, none of which it saw in training. It picks from prepared answers, so it can't write essays or give news, and it can be wrong. Check anything important.</p></div></div></section>
+<div class="limit"><strong>68 of 74</strong><p>test sentences answered correctly, none of which it saw in training. It picks from prepared answers, so without AI chat it can't write essays or give news, and it can be wrong. Check anything important.</p></div></div></section>
 <style>
-.get{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px;margin-top:34px}
-.get ol{padding-left:1.3em;margin:14px 0 20px}.get li{padding:3px 0 3px 4px}.note{color:var(--soft);font-size:15px;margin-top:12px}
+.get{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 48px;margin-top:34px}
+.get ol{padding-left:1.3em;margin:14px 0 20px}.get li{padding:3px 0 3px 4px}.note.one{margin-top:34px}.one a{color:var(--ink);font-weight:600}.note{color:var(--soft);font-size:15px;margin-top:12px}
 #get .btn{background:var(--sun);border-color:var(--sun);color:#14235f}
 .foot{background:var(--sun);color:#14235f}.foot .in{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-top:22px;padding-bottom:22px}.foot p{margin-right:auto}.foot a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-@media(max-width:700px){.get{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.get{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="in top" id="get"><h2>Put it on your phone</h2><p class="sub">Free, with no account and no ads. Your messages and lessons stay on your phone unless you turn on Online in the web version.</p>
-<div class="get"><div><h3>Android</h3><ol><li>Download the app file.</li><li>Open it. If Android asks, allow installs from your browser.</li><li>Tap Install, then open Pocket Bot.</li></ol><a class="btn live" href="downloads/Pocket-Bot.apk" download>Download for Android</a><p class="note">Android 7 or newer, about 165 KB. The app asks for no permissions, not even internet.</p></div>
-<div><h3>iPhone and other phones</h3><ol><li>Open the web version while you have internet.</li><li>On iPhone, use Safari: tap Share, then Add to Home Screen.</li><li>Open it once from the new icon. After that it works offline.</li></ol><a class="btn live" href="app/">Open the web version</a><p class="note">The web version also has an Online button. When it's on, questions the bot can't answer are looked up on Wikipedia.</p></div></div></section>
+<section class="in top" id="get"><h2>Put it on any device</h2><p class="sub">Free, with no ads. The offline bot needs no account, and your messages stay on your device unless you turn on Online.</p>
+<div class="get"><div><h3>Windows, Mac and Linux</h3><ol><li>Open the web app in Chrome or Edge.</li><li>Click the install icon in the address bar, or Install app in the chat.</li><li>Pocket Bot opens in its own window and works offline.</li></ol><a class="btn live" href="app/">Open the web app</a><p class="note">Also for Chromebooks. In Safari on a Mac, choose File, then Add to Dock. In Firefox, use it as a normal web page.</p></div>
+<div><h3>Android</h3><ol><li>Download the app file.</li><li>Open it. If Android asks, allow installs from your browser.</li><li>Tap Install, then open Pocket Bot.</li></ol><a class="btn live" href="downloads/Pocket-Bot.apk" download>Download for Android</a><p class="note">Android 7 or newer, about 165 KB. This version is offline only and asks for no permissions.</p></div>
+<div><h3>iPhone and iPad</h3><ol><li>Open the web app in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Open it once from the new icon. After that it works offline.</li></ol><a class="btn live" href="app/">Open the web app</a></div></div>
+<p class="note one">Can't install anything? <a class="live2" href="downloads/Pocket-Bot.html" download>Download the single offline file</a> and open it in a browser on any computer.</p></section>
+<style>.online{border-top:1.5px solid var(--line)}.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px;margin-top:30px}.modes p{color:var(--soft);margin-top:6px}@media(max-width:800px){.modes{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="online" id="online"><div class="in top"><h2>Offline first, online if you choose</h2><p class="sub">The web app has an Online button with three settings. It starts switched off.</p>
+<div class="modes"><div><h3>Off</h3><p>The built-in model answers. Nothing you type leaves your device.</p></div><div><h3>Wikipedia</h3><p>Questions the bot can't answer are looked up on Wikipedia. Free, with no account.</p></div><div><h3>AI chat, 18 and over</h3><p>Connects to your own OpenRouter account and writes its own replies with free models. A daily limit applies.</p></div></div></div></section>
 <footer class="foot"><div class="in"><p>Pocket Bot</p><a href="#try">Try it</a><a href="privacy.html">Privacy policy</a></div></footer>
 <script src="bot.js"></script>
 <script>
@@ -96,6 +101,7 @@ function ask(s){s=s.trim();if(!s)return;const r=BOT.reply(s),o=BOT.think(s),mx=M
 $('f').onsubmit=e=>{e.preventDefault();ask($('q').value);$('q').value=''};
 ask('What is AI?');
 // Inside a preview frame downloads are blocked, so say so instead of showing a dead button.
+if(self!==top)document.querySelector('.one').remove();
 if(self!==top)document.querySelectorAll('.live').forEach(a=>{const p=document.createElement('p');p.textContent='This button appears once the site is on its own web address.';p.style.fontWeight=600;a.replaceWith(p)});
 }
 </script>
