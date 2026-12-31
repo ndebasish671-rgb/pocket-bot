@@ -5,7 +5,7 @@ var M=window.MODEL,$=function(i){return document.getElementById(i)};
 /* ---------- saved on this phone only ---------- */
 function load(k,d){try{var v=JSON.parse(localStorage.getItem('pb_'+k));return v===null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem('pb_'+k,JSON.stringify(v));return true}catch(e){return false}}
-var lessons=load('lessons',[]),chat=load('chat',[]),myName=load('name',''),last='',used={};
+var lessons=load('lessons',[]),chat=load('chat',[]),myName=load('name',''),WEB=/^http/.test(location.protocol),online=load('online',false),last='',used={};
 /* ---------- the model ---------- */
 function weights(o){var s=atob(o.d),a=new Float32Array(s.length);for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);a[i]=(c>127?c-256:c)*o.s}return a}
 var W1=weights(M.W1),W2=weights(M.W2),D=M.dim,H=M.hid,T=M.tags.length;
@@ -76,10 +76,21 @@ function reply(s){var n=norm(s),m,r;
  if(/^(another|another one|one more|again|more|next|ek aur|aur ek|aur)( please)?$/.test(n)&&/^(joke|fact|riddle|motivate)$/.test(last))return{x:pick(last)};
  if(!/[a-z]/.test(n))return{x:n&&/[^0-9 ]/.test(n)?'I read Hindi and Odia only when you type them in English letters, like "AI kya hai". You can still teach me questions in any script.':'Type a question or a sum, like 25% of 480.'};
  var o=think(s),g=o.r,top=g[0];light(o.h);var gs=g.slice(0,3).map(function(q){return[M.samples[q.t],q.p,q.t]});
- if(top.p>=.4)return{x:pick(top.t),g:gs};
+ if(top.t==='offline'&&top.p>=.4&&WEB&&online)return{x:'I answer from this phone first. Online is on, so questions I can\'t answer are sent to Wikipedia. Tap "Online: on" to switch that off.',g:gs};
+ if(top.p>=.4)return{x:pick(top.t),g:gs,miss:top.t==='unknown'?2:0};
  var near=gs.filter(function(q){return q[2]!=='unknown'&&q[1]>=.08});
- if(top.t==='unknown'||!near.length)return{x:pick('unknown'),g:gs};
- return{x:'I\'m not sure what you mean. Did you want one of these?',g:gs,ask:near.map(function(q){return q[0]})}}
+ if(top.t==='unknown'||!near.length)return{x:pick('unknown'),g:gs,miss:2};
+ return{x:'I\'m not sure what you mean. Did you want one of these?',g:gs,miss:1,ask:near.map(function(q){return q[0]})}}
+/* ---------- online: Wikipedia, only for questions the model can't answer ---------- */
+var LIVE=/\b(weather|mausam|score|price|rate|news|today|tomorrow|yesterday|now|near me|nearest|timing|my)\b/,ORDER=/^(play|open|call|send|book|set|remind|write|draw|translate|make|create|download|sing|hack|fix|buy)\b/,
+ ASKS=/^(who|what|whats|where|when|which|why|how|tell me about|define|explain|capital|meaning|history)\b|\b(kya|kaun|kahan|kab|kaise) (hai|h|tha|the|hota hai)\b/;
+function canLook(s){var n=norm(s);return WEB&&/[a-z\u0900-\u097f\u0b00-\u0b7f]/.test(n)&&!LIVE.test(n)&&!ORDER.test(n)}
+function topic(s){return s.replace(/[?!.]+\s*$/,'').replace(/^\s*(hey |please |bro )*(look up:?|search:?|can you tell me|tell me about|tell me|define|explain|who (is|was|are|were)|what (is|was|are|were)|whats|what's|where is|meaning of)\s+/i,'').replace(/^(who (is|was)|what (is|are)|the|a|an)\s+/i,'').replace(/\s+(kya|kaun|kahan|kab) (hai|h|tha|the|hota hai)$/i,'').trim()}
+function wiki(s){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},9000);
+ return fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrlimit=4&gsrsearch='+encodeURIComponent(topic(s))+'&prop=extracts%7Cinfo%7Cpageprops&ppprop=disambiguation&exintro=1&explaintext=1&exsentences=3&exlimit=4&inprop=url&redirects=1',c?{signal:c.signal}:{})
+ .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){clearTimeout(t);if(j.error)throw 0;
+  var p=((j.query||{}).pages||[]).filter(function(p){return p.extract&&p.extract.length>40&&!p.pageprops}).sort(function(a,b){return a.index-b.index})[0];
+  return p?{x:p.extract.replace(/\s*\(\s*[;,]?\s*\)/g,'').trim(),src:[p.title,p.fullurl]}:{x:'I looked on Wikipedia and found nothing that fits. Try fewer words, like only the name.'}},function(e){clearTimeout(t);throw e})}
 var light=function(){},openPanel=function(){};
 window.BOT={reply:reply,think:think,H:H};
 })();

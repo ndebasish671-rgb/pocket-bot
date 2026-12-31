@@ -23,6 +23,8 @@ h1{font-size:21px;font-weight:700}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .top button{border:1.5px solid rgba(255,255,255,.45);border-radius:8px;padding:0 14px;min-height:44px;font-weight:600}
+.btns{display:flex;gap:8px}#net[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#152250}
+.src{display:inline-block;color:var(--soft);font-size:14px;padding:6px}
 #cells{display:flex;align-items:flex-end;gap:2px;height:26px;margin-top:10px}
 #cells i{flex:1;height:100%;background:var(--amber);border-radius:1px;transform-origin:bottom;transform:scaleY(.1);opacity:.45;transition:transform .35s,opacity .35s}
 #log{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 14px 8px}
@@ -55,7 +57,7 @@ label{display:block;font-weight:600;margin:0 0 14px}label>*{margin-top:6px;displ
 </head>
 <body>
 <div id="app">
-<header><div class="top"><h1>Pocket Bot</h1><button id="open">Teach me</button></div><div id="cells" aria-hidden="true"></div></header>
+<header><div class="top"><h1>Pocket Bot</h1><span class="btns"><button id="net" aria-pressed="false" hidden>Online: off</button><button id="open">Teach me</button></span></div><div id="cells" aria-hidden="true"></div></header>
 <main id="log" role="log" aria-live="polite"></main>
 <div id="ideas"></div>
 <form class="say" id="say"><input id="q" aria-label="Message" placeholder="Type a message" autocomplete="off" maxlength="500"><button class="go">Send</button></form>
@@ -76,7 +78,7 @@ var M=window.MODEL,$=function(i){return document.getElementById(i)};
 /* ---------- saved on this phone only ---------- */
 function load(k,d){try{var v=JSON.parse(localStorage.getItem('pb_'+k));return v===null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem('pb_'+k,JSON.stringify(v));return true}catch(e){return false}}
-var lessons=load('lessons',[]),chat=load('chat',[]),myName=load('name',''),last='',used={};
+var lessons=load('lessons',[]),chat=load('chat',[]),myName=load('name',''),WEB=/^http/.test(location.protocol),online=load('online',false),last='',used={};
 /* ---------- the model ---------- */
 function weights(o){var s=atob(o.d),a=new Float32Array(s.length);for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);a[i]=(c>127?c-256:c)*o.s}return a}
 var W1=weights(M.W1),W2=weights(M.W2),D=M.dim,H=M.hid,T=M.tags.length;
@@ -147,16 +149,29 @@ function reply(s){var n=norm(s),m,r;
  if(/^(another|another one|one more|again|more|next|ek aur|aur ek|aur)( please)?$/.test(n)&&/^(joke|fact|riddle|motivate)$/.test(last))return{x:pick(last)};
  if(!/[a-z]/.test(n))return{x:n&&/[^0-9 ]/.test(n)?'I read Hindi and Odia only when you type them in English letters, like "AI kya hai". You can still teach me questions in any script.':'Type a question or a sum, like 25% of 480.'};
  var o=think(s),g=o.r,top=g[0];light(o.h);var gs=g.slice(0,3).map(function(q){return[M.samples[q.t],q.p,q.t]});
- if(top.p>=.4)return{x:pick(top.t),g:gs};
+ if(top.t==='offline'&&top.p>=.4&&WEB&&online)return{x:'I answer from this phone first. Online is on, so questions I can\'t answer are sent to Wikipedia. Tap "Online: on" to switch that off.',g:gs};
+ if(top.p>=.4)return{x:pick(top.t),g:gs,miss:top.t==='unknown'?2:0};
  var near=gs.filter(function(q){return q[2]!=='unknown'&&q[1]>=.08});
- if(top.t==='unknown'||!near.length)return{x:pick('unknown'),g:gs};
- return{x:'I\'m not sure what you mean. Did you want one of these?',g:gs,ask:near.map(function(q){return q[0]})}}
+ if(top.t==='unknown'||!near.length)return{x:pick('unknown'),g:gs,miss:2};
+ return{x:'I\'m not sure what you mean. Did you want one of these?',g:gs,miss:1,ask:near.map(function(q){return q[0]})}}
+/* ---------- online: Wikipedia, only for questions the model can't answer ---------- */
+var LIVE=/\b(weather|mausam|score|price|rate|news|today|tomorrow|yesterday|now|near me|nearest|timing|my)\b/,ORDER=/^(play|open|call|send|book|set|remind|write|draw|translate|make|create|download|sing|hack|fix|buy)\b/,
+ ASKS=/^(who|what|whats|where|when|which|why|how|tell me about|define|explain|capital|meaning|history)\b|\b(kya|kaun|kahan|kab|kaise) (hai|h|tha|the|hota hai)\b/;
+function canLook(s){var n=norm(s);return WEB&&/[a-z\u0900-\u097f\u0b00-\u0b7f]/.test(n)&&!LIVE.test(n)&&!ORDER.test(n)}
+function topic(s){return s.replace(/[?!.]+\s*$/,'').replace(/^\s*(hey |please |bro )*(look up:?|search:?|can you tell me|tell me about|tell me|define|explain|who (is|was|are|were)|what (is|was|are|were)|whats|what's|where is|meaning of)\s+/i,'').replace(/^(who (is|was)|what (is|are)|the|a|an)\s+/i,'').replace(/\s+(kya|kaun|kahan|kab) (hai|h|tha|the|hota hai)$/i,'').trim()}
+function wiki(s){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},9000);
+ return fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrlimit=4&gsrsearch='+encodeURIComponent(topic(s))+'&prop=extracts%7Cinfo%7Cpageprops&ppprop=disambiguation&exintro=1&explaintext=1&exsentences=3&exlimit=4&inprop=url&redirects=1',c?{signal:c.signal}:{})
+ .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){clearTimeout(t);if(j.error)throw 0;
+  var p=((j.query||{}).pages||[]).filter(function(p){return p.extract&&p.extract.length>40&&!p.pageprops}).sort(function(a,b){return a.index-b.index})[0];
+  return p?{x:p.extract.replace(/\s*\(\s*[;,]?\s*\)/g,'').trim(),src:[p.title,p.fullurl]}:{x:'I looked on Wikipedia and found nothing that fits. Try fewer words, like only the name.'}},function(e){clearTimeout(t);throw e})}
 /* ---------- screen ---------- */
 for(var c=0;c<H;c++)$('cells').appendChild(document.createElement('i'));
 function light(h){var mx=0,i;for(i=0;i<H;i++)mx=Math.max(mx,h[i]);for(i=0;i<H;i++){var e=$('cells').children[i],v=h[i]/(mx||1);e.style.transform='scaleY('+Math.max(.1,v)+')';e.style.opacity=.45+.55*v}}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
 function show(m){var d=el('div','m '+(m.u?'u':'b'));d.appendChild(el('div','t',m.x));
  if(m.ask){var k=el('div','ask');m.ask.forEach(function(q){var b=el('button','',cap(q));b.onclick=function(){send(q)};k.appendChild(b)});d.appendChild(k)}
+ if(m.look){var lk=el('div','ask'),lb=el('button','','Look it up online');lb.onclick=function(){setNet(true);lookup(m.look)};lk.appendChild(lb);d.appendChild(lk)}
+ if(m.src&&/^https:\/\/en\.wikipedia\.org\//.test(m.src[1])){var a=el('a','src','From Wikipedia: '+m.src[0]);a.href=m.src[1];a.target='_blank';a.rel='noopener';d.appendChild(a)}
  if(m.l)d.appendChild(el('div','why',m.l)).style.textDecoration='none';
  if(m.g){var w=el('button','why',Math.round(m.g[0][1]*100)+'% sure'),g=el('div','g');g.hidden=true;w.setAttribute('aria-expanded','false');
   m.g.forEach(function(q){var r=el('div','',q[2]==='unknown'?'Something I don\'t know':cap(q[0]));r.appendChild(el('span','',Math.round(q[1]*100)+'%'));r.appendChild(el('b')).style.width=q[1]*100+'%';g.appendChild(r)});
@@ -165,7 +180,15 @@ function show(m){var d=el('div','m '+(m.u?'u':'b'));d.appendChild(el('div','t',m
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1).replace(/\b(ai|ml|cpu|ram)\b/g,function(x){return x.toUpperCase()})}
 function down(){$('log').scrollTop=$('log').scrollHeight}
 function push(m){chat.push(m);if(chat.length>200)chat=chat.slice(-200);save('chat',chat);show(m);down()}
-function send(s){s=s.trim();if(!s)return;push({u:1,x:s});push(reply(s))}
+function send(s){s=s.trim();if(!s)return;push({u:1,x:s});
+ if(WEB&&/^(look up|search)\b:?\s*\S/i.test(s)&&!/myself|suicide/i.test(s)){if(online)lookup(s);else push({x:'Online is off. Turn it on to search Wikipedia.',look:s});return}
+ var r=reply(s),miss=r.miss;delete r.miss;
+ if(miss&&canLook(s)){if(online&&(miss===2||ASKS.test(norm(s)))){lookup(s);return}if(!online||miss===1)r.look=s}
+ push(r)}
+function lookup(s){show({x:'Looking on Wikipedia...'});var w=$('log').lastChild;down();
+ wiki(s).then(function(m){w.remove();push(m)},function(){w.remove();push({x:navigator.onLine===false?'You\'re offline, so I can\'t look that up. I can still answer the topics I know.':'I couldn\'t reach Wikipedia. Check your internet and try again.'})})}
+function setNet(v){online=v;save('online',v);$('net').textContent='Online: '+(v?'on':'off');$('net').setAttribute('aria-pressed',String(v))}
+if(WEB){$('net').hidden=false;setNet(online);$('net').onclick=function(){setNet(!online);show({x:online?'Online is on. If I don\'t know something, I\'ll send that question to Wikipedia and show you what it says. Everything else stays on your phone.':'Online is off. Nothing you type leaves your phone.'});down()}}
 $('say').onsubmit=function(e){e.preventDefault();var v=$('q').value;$('q').value='';send(v)};
 ['What can you do?','Tell me a joke','What is AI?','25% of 480','Exam tips','5 km to miles','Tell me a riddle','Project ideas'].forEach(function(t){var b=el('button','',t);b.onclick=function(){send(t)};$('ideas').appendChild(b)});
 function openPanel(){draw();$('saved').textContent='';$('panel').hidden=false;$('close').focus()}
@@ -176,7 +199,7 @@ function draw(){var L=$('list');L.textContent='';if(!lessons.length)L.appendChil
   b.onclick=function(){lessons=lessons.filter(function(y){return y!==l});save('lessons',lessons);draw()};r.appendChild(t);r.appendChild(b);L.appendChild(r)})}
 $('teach').onsubmit=function(e){e.preventDefault();if(!norm($('tq').value)||!$('ta').value.trim()){$('saved').textContent='Write a question and an answer.';return}
  $('saved').textContent=addLesson($('tq').value,$('ta').value)?'Lesson saved':NOSAVE;$('tq').value=$('ta').value='';draw()};
-var HI={x:'Hi! I\'m Pocket Bot. I run fully on this phone, so I work without internet.\n\nAsk me about AI, science, computers or studying, give me a sum, or teach me your own answers.'};
+var HI={x:'Hi! I\'m Pocket Bot. I run fully on this phone, so I work without internet.\n\nAsk me about AI, science, computers or studying, give me a sum, or teach me your own answers.'+(WEB?'\n\nFor people, places and other facts, turn on Online at the top.':'')};
 $('clear').onclick=function(){if(!confirm('Clear all messages? Your lessons stay.'))return;chat=[];save('chat',chat);$('log').textContent='';show(HI);shut()};
 show(HI);chat.forEach(show);down();
 window.addEventListener('resize',down);
