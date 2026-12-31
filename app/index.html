@@ -158,12 +158,12 @@ function reply(s){var n=norm(s),m,r;
 var LIVE=/\b(weather|mausam|score|price|rate|news|today|tomorrow|yesterday|now|near me|nearest|timing|my)\b/,ORDER=/^(play|open|call|send|book|set|remind|write|draw|translate|make|create|download|sing|hack|fix|buy)\b/,
  ASKS=/^(who|what|whats|where|when|which|why|how|tell me about|define|explain|capital|meaning|history)\b|\b(kya|kaun|kahan|kab|kaise) (hai|h|tha|the|hota hai)\b/;
 function canLook(s){var n=norm(s);return WEB&&/[a-z\u0900-\u097f\u0b00-\u0b7f]/.test(n)&&!LIVE.test(n)&&!ORDER.test(n)}
-function topic(s){return s.replace(/[?!.]+\s*$/,'').replace(/^\s*(hey |please |bro )*(look up:?|search:?|can you tell me|tell me about|tell me|define|explain|who (is|was|are|were)|what (is|was|are|were)|whats|what's|where is|meaning of)\s+/i,'').replace(/^(who (is|was)|what (is|are)|the|a|an)\s+/i,'').replace(/\s+(kya|kaun|kahan|kab) (hai|h|tha|the|hota hai)$/i,'').trim()}
+function topic(s){return s.replace(/[?!.]+\s*$/,'').replace(/^\s*(hey |please |bro )*(look up:?|search:?|can you tell me|tell me about|tell me|define|explain|who (is|was|are|were)|what (is|was|are|were)|whats|what's|where is|meaning of|how (tall|high|big|old|long|large|far|deep|hot|heavy) (is|are|was|were))\s+/i,'').replace(/^(who (is|was)|what (is|are)|the|a|an)\s+/i,'').replace(/\s+(kya|kaun|kahan|kab) (hai|h|tha|the|hota hai)$/i,'').trim()}
 function wiki(s){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},9000);
  return fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=search&gsrlimit=4&gsrsearch='+encodeURIComponent(topic(s))+'&prop=extracts%7Cinfo%7Cpageprops&ppprop=disambiguation&exintro=1&explaintext=1&exsentences=3&exlimit=4&inprop=url&redirects=1',c?{signal:c.signal}:{})
  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){clearTimeout(t);if(j.error)throw 0;
-  var p=((j.query||{}).pages||[]).filter(function(p){return p.extract&&p.extract.length>40&&!p.pageprops}).sort(function(a,b){return a.index-b.index})[0];
-  return p?{x:p.extract.replace(/\s*\(\s*[;,]?\s*\)/g,'').trim(),src:[p.title,p.fullurl]}:{x:'I looked on Wikipedia and found nothing that fits. Try fewer words, like only the name.'}},function(e){clearTimeout(t);throw e})}
+  var want=norm(topic(s)),p=((j.query||{}).pages||[]).filter(function(p){return p.extract&&p.extract.length>40&&!p.pageprops}).sort(function(a,b){return(norm(b.title)===want)-(norm(a.title)===want)||a.index-b.index})[0];
+  return p?{x:p.extract.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g,function(b){return/[\u0250-\u02ff\u2060\u0361]/.test(b)?'':b}).replace(/\s*\(\s*[;,]?\s*\)/g,'').trim(),src:[p.title,p.fullurl]}:{x:'I looked on Wikipedia and found nothing that fits. Try fewer words, like only the name.'}},function(e){clearTimeout(t);throw e})}
 /* ---------- screen ---------- */
 for(var c=0;c<H;c++)$('cells').appendChild(document.createElement('i'));
 function light(h){var mx=0,i;for(i=0;i<H;i++)mx=Math.max(mx,h[i]);for(i=0;i<H;i++){var e=$('cells').children[i],v=h[i]/(mx||1);e.style.transform='scaleY('+Math.max(.1,v)+')';e.style.opacity=.45+.55*v}}
